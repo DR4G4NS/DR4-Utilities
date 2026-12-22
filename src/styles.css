@@ -729,6 +729,7 @@ main > .product > .wrap.grid {
   display: none;
 }
 main > .retro-section.bg-band {
+  --g-noise-soft: none;
   --tone: #fcf2e9;
   --tone-ink: #22170f;
   --accent: #b3401c;
@@ -1399,6 +1400,12 @@ main > .liquid-section {
 }
 
 /* SnapSeal uses untouched screens from the project's documentation. */
+/* The desktop chapter sequence is live at 1024px, even when the general
+   tablet layout sizes all other sections to their contents. */
+#snapseal.is-live {
+  --h: 2;
+  height: calc((var(--mo-hold, 1) + 1) * 100svh);
+}
 #snapseal .mo-pc__text {
   min-width: 0;
   gap: 24px;

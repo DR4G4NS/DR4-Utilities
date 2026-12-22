@@ -56,7 +56,9 @@ test('RetroYT solo incluye la música de ejemplo y la web no empaqueta apps ni c
   expect(media).toEqual([
     'media/snap-formatos-youtube.png',
     'media/snap-lotes.png',
+    'media/snap-portada-270.png',
     'media/snap-portada.png',
+    'media/sol-360.webp',
     'media/sol.webp',
   ])
   expect(files.some((name) => /\.(apk|exe|msi|zip|keystore|env|map|mp3|ogg|m4a|wav)$/i.test(name))).toBe(

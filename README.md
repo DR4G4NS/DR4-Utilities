@@ -4,9 +4,9 @@ Sitio estático en español para RetroYT, Liquid, SnapSeal y AegisLink. Se gener
 
 ## Desarrollo
 
-Con Bun 1.5 o posterior, ejecuta `bun install --frozen-lockfile` y `bun run dev`. El servidor local escucha en `127.0.0.1:4173`. Con `bun run check` se regenera `dist/`, se comprueban los tipos y se ejecutan las pruebas de navegación, audio, colas y descargas. `bun run preview` sirve la última compilación.
+Con Bun 1.5 o posterior, ejecuta `bun install --frozen-lockfile` y `bun run dev`. El servidor local escucha en `127.0.0.1:4173`. Con `bun run check` se regenera `dist/`, se comprueban los tipos y se ejecutan las pruebas de navegación, audio, colas, recursos de demostración y descargas. `bun run preview` sirve la última compilación.
 
-El contenido se edita en `src/page.ts`. Los componentes de las demostraciones se generan en `src/templates.ts`. El navegador usa `src/client.ts` y `src/audio.ts` para la interacción. La hoja de estilos propia es `src/styles.css`. Los recursos usados de la base de diseño se mantienen sin cambios en `assets/`.
+El contenido se edita en `src/page.ts`. Los componentes de las demostraciones se generan en `src/templates.ts`. El navegador usa `src/client.ts` y `src/audio.ts` para la interacción. La hoja de estilos propia es `src/styles.css`. Durante la compilación, Bun genera miniaturas para las pantallas pequeñas y reduce el icono de AegisLink a 128 píxeles. Los recursos usados de la base de diseño se mantienen sin cambios en `assets/`.
 
 ## Publicación
 

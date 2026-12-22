@@ -22,7 +22,7 @@ function header() {
   return `<header class="nav nav--centre">
     <div class="wrap nav__bar">
       <a class="skip-link" href="#top">Saltar al contenido</a>
-      <a class="nav__logo" href="#top"><img src="favicon.svg" width="32" height="32" alt="">DR4 Utilities</a>
+      <a class="nav__logo" href="#top"><img loading="lazy" src="favicon.svg" width="32" height="32" alt="">DR4 Utilities</a>
       <nav class="nav__links" aria-label="Aplicaciones" id="app-menu">
         ${apps.map((a, i) => `<div class="nav__item"><a class="nav__link" href="#${a.id}">${appIcon(i)}${a.name}</a></div>`).join('')}
       </nav>

@@ -46,6 +46,18 @@ export async function build() {
         copy(`public/${folder}/${file}`, `${folder}/${file}`)
     }
   }
+  // Smaller variants for the hero and the miniature screens in Aegis.
+  await Promise.all([
+    new Bun.Image(Bun.file('public/apps/aegis.png')).resize(128).png().write('dist/apps/aegis.png'),
+    new Bun.Image(Bun.file('public/media/sol.webp'))
+      .resize(360)
+      .webp({ quality: 90 })
+      .write('dist/media/sol-360.webp'),
+    new Bun.Image(Bun.file('public/media/snap-portada.png'))
+      .resize(270)
+      .png()
+      .write('dist/media/snap-portada-270.png'),
+  ])
   for (const font of ['host-grotesk', 'jetbrains-mono']) {
     const base = `node_modules/@fontsource-variable/${font}`
     copy(`${base}/files/${font}-latin-wght-normal.woff2`, `fonts/${font}.woff2`)

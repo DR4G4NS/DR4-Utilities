@@ -11,7 +11,7 @@ export function icon(name: string) {
 }
 export function appIcon(index: number) {
   const app = apps[index]
-  return `<img class="app-icon" src="apps/${app.icon}" data-source="client" data-subject="${app.name}" width="48" height="48" alt="">`
+  return `<img class="app-icon" loading="lazy" src="apps/${app.icon}" data-source="client" data-subject="${app.name}" width="48" height="48" alt="">`
 }
 export function appTitle(i: number) {
   return `<h2 id="title-${apps[i].id}" class="app-title">${appIcon(i)}${apps[i].name}</h2>`
@@ -22,26 +22,31 @@ export function jump(i: number, text: string) {
 export function statusBar() {
   return `<div class="statusbar" aria-hidden="true"><b>9:41</b><i></i><span>${icon('signal')}${icon('wifi')}${icon('battery-full')}</span></div>`
 }
-export function cover(art: string) {
-  return `<span class="cover ${art}" aria-hidden="true">${art === 'sol' ? '<img src="media/sol.webp" alt="" width="768" height="768" data-source="illustration" data-subject="Sol de medianoche" fetchpriority="high">' : ''}</span>`
+export function cover(art: string, placement: 'intro' | 'player' | 'mirror') {
+  const sizes = {
+    intro: '(max-width: 639px) 48vw, (max-width: 1023px) 34vw, min(20vw, 300px)',
+    player: '(max-width: 639px) 49vw, (max-width: 1023px) 38vw, min(27vw, 380px)',
+    mirror: '(max-width: 639px) 25vw, (max-width: 1023px) 30vw, min(14vw, 210px)',
+  }
+  return `<span class="cover ${art}" aria-hidden="true">${art === 'sol' ? `<img src="media/sol.webp" srcset="media/sol-360.webp 360w, media/sol.webp 768w" sizes="${sizes[placement]}" alt="" width="768" height="768" data-source="illustration" data-subject="Sol de medianoche" ${placement === 'intro' ? 'fetchpriority="high"' : 'loading="lazy"'}>` : ''}</span>`
 }
 export function phone(type: string, inner: string) {
   return `<div class="device ${type}"><div class="display">${statusBar()}${inner}<i class="gesture"></i></div></div>`
 }
-export function previewPlayer() {
+export function previewPlayer(placement: 'intro' | 'mirror' = 'intro') {
   return phone(
     'music',
     `<div class="player-head">${icon('chevron-down')}<span>Reproduciendo</span>${icon('ellipsis-vertical')}</div>
     <div class="player-tabs"><b>Portada</b><span>Letras</span><span>Vídeo</span></div>
-    ${cover('sol')}
+    ${cover('sol', placement)}
     <div class="track-name">Sol de medianoche</div><small>DR4 Sessions</small>
     <div class="track-time"></div><div class="play-controls">${icon('skip-back')}${icon('play')}${icon('skip-forward')}</div>`,
   )
 }
-export function snapPhone() {
+export function snapPhone(placement: 'intro' | 'mirror' = 'intro') {
   return phone(
     'sealer',
-    `<img src="media/snap-portada.png" width="540" height="1104" alt="" data-source="client" data-subject="SnapSeal">`,
+    `<img ${placement === 'mirror' ? 'loading="lazy"' : ''} src="media/snap-portada.png" srcset="media/snap-portada-270.png 270w, media/snap-portada.png 540w" sizes="(max-width: 639px) 38vw, (max-width: 1023px) 32vw, min(21vw, 300px)" width="540" height="1104" alt="" data-source="client" data-subject="SnapSeal">`,
   )
 }
 export function aegisPhone() {
@@ -63,7 +68,7 @@ export function aegisPhone() {
 export function player() {
   return `<div class="player ui" role="group" aria-label="Reproductor de demostración">
     <div class="record"><div class="vinyl"><i></i></div>
-      <div class="sleeve" aria-hidden="true">${tracks.map((t) => cover(t.art)).join('')}</div>
+      <div class="sleeve" aria-hidden="true">${tracks.map((t) => cover(t.art, 'player')).join('')}</div>
     </div>
     <div class="player-copy"><span aria-live="polite" id="playing">${tracks[0].title}</span><small>DR4 Sessions</small></div>
     <div class="seek"><label id="elapsed" for="seek">0:00</label><input id="seek" type="range" min="0" max="20" step=".05" value="0" aria-label="Posición de la canción"><span id="duration">0:20</span></div>
@@ -148,7 +153,7 @@ export function snapshots() {
     <h3><span>0${i + 1}</span> ${title}</h3>
     <p>${body}</p>
     <figure class="mo-pc__visual snap-${i}">
-      <div class="snap-crop"><img src="media/snap-${img}.png" width="540" height="1104" data-source="client" data-subject="${alt}" alt="${alt}"></div>
+      <div class="snap-crop"><img loading="lazy" src="media/snap-${img}.png" width="540" height="1104" data-source="client" data-subject="${alt}" alt="${alt}"></div>
     </figure></li>`,
     )
     .join('')
@@ -160,8 +165,8 @@ export function remoteDemo() {
       <div class="aegis-win ui">
         <div class="win-head"><span>${appIcon(3)} Aegis</span><div>${icon('minus')}${icon('square')}${icon('x')}</div></div>
         <div class="mirrors">
-          <div><span>${icon('smartphone')} Android 01</span>${previewPlayer()}</div>
-          <div><span>${icon('smartphone')} Android 02</span>${snapPhone()}</div>
+          <div><span>${icon('smartphone')} Android 01</span>${previewPlayer('mirror')}</div>
+          <div><span>${icon('smartphone')} Android 02</span>${snapPhone('mirror')}</div>
         </div>
       </div>
     </div>
