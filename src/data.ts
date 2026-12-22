@@ -11,15 +11,29 @@ export const tracks = [
   { title: 'Órbita', art: 'orbita', bpm: 120, bass: [40, 43, 45, 48] },
 ]
 export const transfers = [
-  { name: 'Paisajes 4K.mp4', size: 2400, progress: 64, speed: 18.2, icon: 'file-video', kind: 'video' },
-  { name: 'Grabaciones.zip', size: 860, progress: 38, speed: 6.4, icon: 'file-archive', kind: 'zip' },
   {
-    name: 'Sesión en vivo.flac',
+    name: 'Sol de medianoche · 4K.mp4',
+    size: 2400,
+    progress: 64,
+    speed: 18.2,
+    icon: 'file-video',
+    kind: 'video',
+  },
+  {
+    name: 'DR4 Sessions · stems.zip',
+    size: 860,
+    progress: 38,
+    speed: 6.4,
+    icon: 'file-archive',
+    kind: 'zip',
+  },
+  {
+    name: 'Marea baja · directo.flac',
     size: 185,
     progress: 78,
     speed: 3.1,
     icon: 'file-audio',
     kind: 'audio',
   },
-  { name: 'Manual de campo.pdf', size: 14, progress: 100, speed: 0, icon: 'file-text', kind: 'text' },
+  { name: 'Órbita.flac', size: 18, progress: 0, speed: 1.2, icon: 'file-audio', kind: 'audio' },
 ]

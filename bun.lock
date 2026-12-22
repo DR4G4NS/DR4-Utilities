@@ -5,8 +5,9 @@
     "": {
       "name": "dr4-utilities",
       "devDependencies": {
-        "@fontsource-variable/host-grotesk": "^5.3.1",
-        "@fontsource-variable/jetbrains-mono": "^5.3.1",
+        "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+        "@fontsource-variable/figtree": "^5.3.1",
+        "@fontsource/dm-mono": "^5.3.1",
         "@types/bun": "^1.5.0",
         "happy-dom": "^21.0.4",
         "lucide-static": "^1.95.0",
@@ -15,9 +16,11 @@
     },
   },
   "packages": {
-    "@fontsource-variable/host-grotesk": ["@fontsource-variable/host-grotesk@5.3.1", "", {}, "sha512-tIMo3xWZ8VIZTXdnD7RGBTb4AuiyGOeoyaMLAbPu1bH1hM4mH9HZTHRv3rvg6HsJ3TTHTpKqdKafV+tmN74GAg=="],
+    "@fontsource-variable/bricolage-grotesque": ["@fontsource-variable/bricolage-grotesque@5.3.2", "", {}, "sha512-Q4zdPkiFwxUc4xSvYU5fUrmBErcyiB/Il1ovE91Esz5GG/IzVHRK5GJsYmc/TINqlWnoM8UVqJkpjP7x2awYIQ=="],
 
-    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.1", "", {}, "sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg=="],
+    "@fontsource-variable/figtree": ["@fontsource-variable/figtree@5.3.1", "", {}, "sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw=="],
+
+    "@fontsource/dm-mono": ["@fontsource/dm-mono@5.3.1", "", {}, "sha512-yoXra+9ITIeHYnFfAxL99LyS3kbDsELwTDeO4V4S9NejRdZotGggEz40tr/a6zg0CO/pvLqw1FoySRgicng6Wg=="],
 
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 

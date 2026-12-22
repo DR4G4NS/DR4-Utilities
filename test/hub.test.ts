@@ -54,6 +54,7 @@ test('RetroYT solo incluye la música de ejemplo y la web no empaqueta apps ni c
   )
   const media = files.filter((path) => path.startsWith('media/')).sort()
   expect(media).toEqual([
+    'media/sesiones.webp',
     'media/snap-formatos-youtube.png',
     'media/snap-lotes.png',
     'media/snap-portada-270.png',
@@ -161,6 +162,118 @@ test('La cola, el reproductor y la navegación por capítulos responden', async 
   expect(doc.querySelector('[data-file="1"]')!.getAttribute('data-state')).toBe('paused')
   click('#run-demo')
   expect(doc.querySelector('#speed')!.textContent).toBe('0 MB/s')
+  // El título del archivo y los controles de reproducción se mantienen al cambiar de vista.
+  // Stub the browser audio output only. PCM generation and UI handlers are the production ones.
+  const starts: number[] = []
+  const cutoffs: number[] = []
+  class AudioOutput {
+    currentTime = 12
+    createBuffer(_c: number, n: number) {
+      const data = new Float32Array(n)
+      return { getChannelData: () => data }
+    }
+    createBufferSource() {
+      return {
+        connect() {},
+        stop() {},
+        disconnect() {},
+        start(_when: number, at: number) {
+          starts.push(at)
+        },
+      }
+    }
+    createBiquadFilter() {
+      return { connect() {}, frequency: { setTargetAtTime: (hz: number) => cutoffs.push(hz) } }
+    }
+    createAnalyser() {
+      return { connect() {}, getByteFrequencyData: (bytes: Uint8Array) => bytes.fill(128) }
+    }
+  }
+  Object.assign(globalThis, { AudioContext: AudioOutput, requestAnimationFrame: () => 1 })
+  click('#play')
+  expect(doc.querySelector('#play')!.getAttribute('aria-label')).toBe('Pausar canción')
+  const seek = doc.querySelector<import('happy-dom').HTMLInputElement>('#seek')!
+  seek.value = '8'
+  seek.dispatchEvent(new window.Event('input'))
+  expect(starts).toEqual([0, 8])
+  expect(doc.querySelector('#elapsed')!.textContent).toBe('0:08')
+  click('#play')
+  expect(doc.querySelector('#play')!.getAttribute('aria-label')).toBe('Reproducir canción')
+  click('#favorite')
+  expect(doc.querySelector('#favorite')!.getAttribute('aria-pressed')).toBe('true')
+  click('#quality')
+  expect(doc.querySelector('#quality')!.textContent).toBe('Auto')
+  expect(cutoffs).toEqual([15000])
+  click('#timer')
+  click('#timer')
+  expect(doc.querySelector('#timer')!.getAttribute('aria-pressed')).toBe('false')
+  click('#show-queue')
+  click('[data-later="0"]')
+  expect([...doc.querySelectorAll('[data-song]')].at(-1)!.getAttribute('data-song')).toBe('0')
+  click('#jam-start')
+  click('.r-jam button[role=switch]')
+  expect(doc.querySelector('.r-jam button[role=switch]')!.getAttribute('aria-checked')).toBe('false')
+  click('#collapse')
+  click('[data-rtab="2"]')
+  expect(doc.querySelector('.r-media')!.getAttribute('data-view')).toBe('2')
+
+  click('#commands')
+  const input = doc.querySelector<import('happy-dom').HTMLInputElement>('#liquid-actions input')!
+  input.value = 'termi'
+  input.dispatchEvent(new window.Event('input'))
+  expect(doc.querySelectorAll('[data-command]:not([hidden])')).toHaveLength(1)
+  click('[data-command="3"]')
+  expect(doc.querySelector('#liquid')!.getAttribute('data-stage')).toBe('1')
+  const cliSearch = doc.querySelector<import('happy-dom').HTMLInputElement>('#cli-filter')!
+  cliSearch.value = 'marea'
+  cliSearch.dispatchEvent(new window.Event('input'))
+  expect(doc.querySelector('#cli-result')!.textContent).toContain('1 archivo')
+  expect(doc.querySelector('.cli-item:not([hidden]) [data-toggle-file="2"]')!.textContent).toContain(
+    'Reanudar',
+  )
+  cliSearch.value = ''
+  cliSearch.dispatchEvent(new window.Event('input'))
+  expect(doc.querySelector('#cli-result')!.textContent).toContain('3 archivos')
+  click('#terminal')
+  click('[data-area="5"]')
+  click('[data-density="compact"]')
+  expect(doc.querySelector('.jobs')!.classList.contains('compact')).toBe(true)
+  click('[data-area="3"]')
+  click('#extract')
+  expect(doc.querySelector('#extraction-preview')!.textContent).toContain('Regla activa')
+  click('[data-area="4"]')
+  expect(doc.querySelector('#finished')!.textContent).toContain('Todavía')
+  click('[data-area="1"]')
+  click('#import-link')
+  expect(doc.querySelector('.catalogue')!.hasAttribute('hidden')).toBe(false)
+  click('#add-confirm')
+  expect(doc.querySelector('[data-file="3"]')!.hasAttribute('hidden')).toBe(false)
+  click('#search-task')
+  const search = doc.querySelector<import('happy-dom').HTMLInputElement>('#find-file input')!
+  search.value = 'Sol'
+  search.dispatchEvent(new window.Event('input'))
+  expect(doc.querySelectorAll('[data-file]:not([hidden])')).toHaveLength(1)
+  click('[data-file="0"] button')
+  click('#liquid [data-beat="2"]')
+  click('[data-cap="2"]')
+  expect(doc.querySelector('#rate-text')!.textContent).toContain('2 MB/s')
+  expect(doc.querySelector('#speed')!.textContent).toBe('2 MB/s')
+  const initial = doc.querySelector('[data-file="0"] small')!.textContent
+  await Bun.sleep(320)
+  expect(doc.querySelector('[data-file="0"] small')!.textContent).not.toBe(initial)
+  click('#run-demo')
+  click('[data-screen="1"]')
+  expect(doc.querySelector('.connected span')!.textContent).toContain('SnapSeal')
+  click('[data-system="Windows"]')
+  expect(doc.querySelectorAll('.download-item:not([hidden])')).toHaveLength(2)
+  for (let i = 0; i < 4; i++) {
+    click('[data-guide="' + i + '"]')
+    const dlg = doc.querySelector('#guide-' + i)!
+    expect(dlg.hasAttribute('open')).toBe(true)
+    expect(dlg.querySelectorAll('details')).toHaveLength(5)
+    expect(dlg.querySelectorAll('details[open]')).toHaveLength(1)
+    ;(dlg as import('happy-dom').HTMLDialogElement).close()
+  }
   const snap = doc.querySelector('#snapseal')!
   snap.classList.add('is-live')
   await Bun.sleep(20)

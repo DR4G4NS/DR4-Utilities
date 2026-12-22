@@ -1,25 +1,14 @@
-import { apps, tracks } from './data'
-import {
-  icon,
-  appIcon,
-  appTitle,
-  previewPlayer,
-  snapPhone,
-  aegisPhone,
-  player,
-  desktop,
-  snapshots,
-  remoteDemo,
-  jump,
-} from './templates'
+import { apps } from './data'
+import { guides } from './guide'
+import { consoleArt } from './console'
+import { icon, appIcon, player, desktop, snapshots, remoteDemo } from './templates'
 
 const url = 'https://dr4g4ns.github.io/DR4-Utilities/'
-
 const description =
-  'Cuatro utilidades para Android y Windows. Conoce RetroYT, Liquid, SnapSeal y AegisLink y prueba sus funciones desde el navegador.'
+  'Prueba el reproductor de RetroYT, la cola de Liquid, los formatos de SnapSeal y el control remoto de AegisLink. Cuatro utilidades para Android y Windows.'
 
 function header() {
-  return `<header class="nav nav--centre">
+  return `<header class="nav nav--cards">
     <div class="wrap nav__bar">
       <a class="skip-link" href="#top">Saltar al contenido</a>
       <a class="nav__logo" href="#top"><img loading="lazy" src="favicon.svg" width="32" height="32" alt="">DR4 Utilities</a>
@@ -34,89 +23,121 @@ function header() {
 }
 
 function hero() {
-  return `<section class="hero hero--centred" data-enter aria-labelledby="hero-h">
-    <div class="wrap">
-    <div class="glass" data-fx="fluted-glass" data-fx-seed="28" data-fx-palette='{"bg":"#9acaff","surface":"#deeefe","ink":"#081b50","accent":"#104ae3"}'
-      data-fx-params='{"speed":0.065,"ribWidth":23,"highlight":0.33,"shadow":0.28,"distortion":0.8,"calm":0.2,"calmX":0.58,"calmY":0.1}'></div>
-    <div class="hero-text">
-      <div class="hero__c">
-        <div class="systems"><span><img src="icons/android.svg" data-icon="android" width="20" height="16" alt=""> Android</span><i></i><span><img src="icons/windows.svg" data-icon="windows" width="15" height="15" alt=""> Windows</span></div>
+  return `<section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <div class="systems"><span><img src="icons/android.svg" data-icon="android" width="20" height="17" alt=""> Android</span><i></i><span><img src="icons/windows.svg" data-icon="windows" width="16" height="16" alt=""> Windows</span></div>
         <h1 id="hero-h" data-enter-whole>DR4 Utilities</h1>
-        <p class="hero__lead">Cuatro apps para escuchar música, gestionar descargas y controlar tu PC desde el móvil.</p>
-        <div class="btn-row"><a href="#retroyt" class="btn btn--primary">Ver las 4 apps ${icon('arrow-down')}</a></div>
+        <p class="hero__lead">Cuatro apps para escuchar música, gestionar descargas y controlar tus equipos desde el móvil o el PC.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#retroyt">Explorar las apps ${icon('arrow-down')}</a></div>
       </div>
-      <div class="hero__window" role="img" aria-label="Aegis con dos equipos, RetroYT reproduciendo Sol de medianoche y el buscador de SnapSeal">
-        <div class="ly-piece devices ui" aria-hidden="true">
-          ${aegisPhone()}${previewPlayer()}${snapPhone()}
-        </div>
+      <div class="hero__art span-6 start-7">
+        <div class="machine">${consoleArt()}</div>
       </div>
-    </div></div>
+    </div>
+    <button type="button" class="motion-control" id="motion" aria-label="Pausar animaciones" aria-pressed="false">${icon('pause')}${icon('play')}</button>
+    </div>
   </section>`
 }
-
+function identity(i: number) {
+  const a = apps[i]
+  return `<div class="identity"><h2 id="title-${a.id}">${appIcon(i)}${a.name}</h2><span>${a.platform}</span></div>`
+}
+function guideButton(i: number) {
+  return `<button type="button" class="btn read-more" data-guide="${i}" aria-haspopup="dialog">Guía de ${apps[i].name} ${icon('arrow-up-right')}</button>`
+}
+function tabs(i: number, panels: string[][]) {
+  return `<div class="sequence">
+    <div class="beats" role="group" aria-label="Funciones de ${apps[i].name}">${panels.map(([tab], n) => `<button type="button" data-beat="${n}" aria-pressed="${!n}">${tab}</button>`).join('')}</div>
+    <div class="descriptions">${panels.map(([, text], n) => `<p data-copy="${n}" ${n ? 'hidden' : ''}>${text}</p>`).join('')}</div>
+  </div>`
+}
 function retro() {
-  return `<section id="retroyt" class="section product retro-section bg-band bg-bleed" aria-labelledby="title-retroyt">
-    <div class="wrap grid">
-      <div class="story span-6">
-        ${appTitle(0)}
-        <p class="claim">Tu música y YouTube en el mismo reproductor.</p>
-        <p class="explain">Escucha con la pantalla apagada, sigue la letra o abre una Jam para que tus amigos añadan canciones por Wi-Fi.</p>
-        <div class="queue ui" role="group" aria-label="Canciones de demostración">
-          ${tracks.map((t, i) => `<button type="button" data-track="${i}" aria-pressed="${i === 0}"><span>${icon('music-2')}</span>${t.title}${icon('audio-lines')}</button>`).join('')}
-        </div>
-        ${jump(1, 'Ver Liquid')}
+  return `<section id="retroyt" class="section chapter" data-stage="0" aria-labelledby="title-retroyt">
+    <div class="wrap chapter-inner">
+      <div class="story">
+        ${identity(0)}
+        <p class="claim">De tu biblioteca a YouTube.</p>
+        ${tabs(0, [
+          [
+            'Reproductor',
+            'Escucha con la pantalla apagada. Cambia entre portada, letras y vídeo sin perder el punto de reproducción. Prueba los controles con tres piezas originales.',
+          ],
+          [
+            'Cola',
+            'Mezcla pistas del móvil con búsquedas de YouTube. Adelanta una canción en la lista o vuelve a colocarla al final sin interrumpir la que suena.',
+          ],
+          [
+            'Jam',
+            'Comparte la cola por Wi-Fi y elige qué pueden hacer tus invitados. El audio sale del teléfono anfitrión. Cambia los permisos en la demo.',
+          ],
+        ])}
+        ${guideButton(0)}
       </div>
-      <div class="frame span-6 demo-stage record-stage">${player()}</div>
+      ${player()}
     </div>
   </section>`
 }
 
 function liquid() {
-  return `<section id="liquid" class="section liquid-section ground-inverse" aria-labelledby="title-liquid">
-    <div class="wrap">
-      <div class="grid app-intro">
-        <div class="span-6">${appTitle(1)}<p class="claim">Una cola para la ventana y la terminal.</p></div>
-        <div class="span-6">
-          <p class="explain">Pausa un archivo en Windows y reanúdalo desde la terminal. Liquid sigue descargando aunque cierres la ventana.</p>
-          <div class="actions"> <button id="run-demo" class="btn btn--secondary">${icon('play')}${icon('pause')}<span>Probar la cola</span></button>${jump(2, 'Ver SnapSeal')}</div>
-        </div>
+  return `<section id="liquid" class="section chapter" data-stage="0" aria-labelledby="title-liquid">
+    <div class="wrap chapter-inner">
+      <div class="story">
+        <div>${identity(1)}<p class="claim">Una cola, tres formas de usarla.</p></div>
+        ${tabs(1, [
+          [
+            'Ventana',
+            'Organiza tus archivos desde la ventana de Windows. Pausa una descarga, filtra por nombre o añade otra pista del catálogo de la demo.',
+          ],
+          [
+            'Terminal',
+            'Abre la consola interactiva con liquid tui o consulta la cola con liquid jobs list. La ventana y la terminal usan el mismo perfil. Prueba a reanudar un archivo aquí.',
+          ],
+          [
+            'Límites',
+            'Elige cuánta velocidad puede usar la cola. El servicio local reparte el ancho de banda y sigue trabajando aunque cierres la ventana.',
+          ],
+        ])}
+        ${guideButton(1)}
       </div>
       ${desktop()}
     </div>
   </section>`
 }
-
 function snap() {
   return `<section id="snapseal" class="section" data-moment="pinned-chapters" aria-labelledby="title-snapseal">
     <div class="wrap mo-pc__grid">
       <div class="mo-pc__text">
-        ${appTitle(2)}
-        <p class="claim">Del enlace al archivo.</p>
+        ${identity(2)}
+        <p class="claim">Elige qué guardar.</p>
         <ol class="mo-pc__steps">${snapshots()}</ol>
-        ${jump(3, 'Ver AegisLink')}
+        ${guideButton(2)}
       </div>
       <div class="frame mo-pc__visuals"></div>
     </div>
   </section>`
 }
-
 function remote() {
-  return `<section id="aegislink" class="section product aegis-section" aria-labelledby="title-aegislink">
-    <div class="wrap grid">
-      <div class="story span-6">
-        ${appTitle(3)}
-        <p class="claim">Control remoto en ambos sentidos.</p>
-        <div class="tabs" role="tablist" aria-label="Desde qué dispositivo quieres controlar">
-          <button class="tab" id="win-tab" role="tab" aria-selected="true" aria-controls="pc-text from-pc">Desde el PC</button>
-          <button class="tab" id="mobile-tab" role="tab" aria-selected="false" aria-controls="phone-text from-mobile">Desde Android</button>
-        </div>
-        <div id="pc-text" role="tabpanel" aria-labelledby="win-tab">
-          <p class="explain">Abre varios móviles y tabletas Android en Windows. Maneja cada dispositivo autorizado con el ratón y el teclado desde la misma ventana.</p>
-        </div>
-        <div id="phone-text" role="tabpanel" aria-labelledby="mobile-tab" hidden>
-          <p class="explain">Escanea el QR del ordenador y acepta la conexión en el PC. Desde el móvil puedes ver el escritorio, mover el cursor y escribir.</p>
-        </div>
-        <a class="link next" href="#descargas">Ver descargas ${icon('arrow-down')}</a>
+  return `<section id="aegislink" class="section chapter" data-stage="0" aria-labelledby="title-aegislink">
+    <div class="wrap chapter-inner">
+      <div class="story">
+        ${identity(3)}
+        <p class="claim">Control en los dos sentidos.</p>
+        ${tabs(3, [
+          [
+            'PC',
+            'Abre varios dispositivos Android en Windows con scrcpy. Autoriza cada uno por ADB y elige qué pantalla manejar con el teclado y el ratón.',
+          ],
+          [
+            'Android',
+            'Escanea el QR del ordenador y acepta la solicitud en el PC. Aquí puedes mover el puntero del escritorio deslizando el dedo por el panel táctil.',
+          ],
+          [
+            'Archivos',
+            'Con un servidor SSH configurado, abre una terminal o usa SFTP para mover archivos. Elige una pista para ver cómo pasaría del PC al móvil.',
+          ],
+        ])}
+        ${guideButton(3)}
       </div>
       ${remoteDemo()}
     </div>
@@ -124,34 +145,72 @@ function remote() {
 }
 
 function footer() {
-  return `<footer class="footer closing footer--statement bg-halo" id="descargas" aria-labelledby="close-h">
+  const detail = [
+    'Música local, YouTube y Jam',
+    'Gestor de descargas portable',
+    'Vídeo, audio e imágenes',
+    'Escritorio remoto y control de Android',
+  ]
+  return `<footer class="closing footer--dark" id="descargas" aria-labelledby="close-h">
     <div class="wrap">
-      <div class="closing__cta close--word">
-        <div class="section-head--split">
-          <div><h2 id="close-h">Descargas</h2>
-          <p id="download-info" class="t-lead" role="status">Las versiones públicas aparecerán aquí cuando estén disponibles en GitHub.</p>
-          <button class="tab" type="button" id="retry" hidden>Volver a comprobar</button></div>
-          <a class="btn btn--primary" href="#top">Volver al inicio ${icon('arrow-up')}</a>
+      <div class="closing__cta close--type">
+        <div class="downloads-head"><h2 id="close-h">Descargas</h2>
+        <div class="filters" role="group" aria-label="Filtrar por sistema">
+          ${['Todas', 'Android', 'Windows'].map((name, k) => `<button type="button" data-system="${name}" aria-pressed="${!k}">${name}</button>`).join('')}
         </div>
-        <p class="close__word" aria-hidden="true">DR4 Utilities</p>
       </div>
       <div class="directory">
         <div class="app-list">
-          ${apps.map((a, i) => `<div class="download-item"><a href="#${a.id}">${appIcon(i)}<span>${a.name}<small>${a.platform}</small></span>${icon('arrow-up')}</a><div class="binaries" data-download="${i}"><small>Sin descarga pública</small></div></div>`).join('')}
+        ${apps
+          .map(
+            (a, i) => `<div class="download-item" data-os="${a.platform}">
+          <a href="#${a.id}">${appIcon(i)}${a.name}${icon('arrow-up-right')}</a>
+          <span>${detail[i]}</span>
+          <small>${a.platform}${i === 2 ? ' · ARM64' : ''}</small>
+          <div class="binaries" data-download="${i}"></div>
+        </div>`,
+          )
+          .join('')}
         </div>
-        <div class="footer__legal">
-          <span>© 2026 DR4 Utilities</span>
-          <span>Las demos se ejecutan en tu navegador.</span>
-          <span>Las marcas y logotipos pertenecen a sus titulares.</span>
-        </div>
+        <p id="download-info" role="status">Consultando GitHub Releases…</p>
+        <button class="tab" type="button" id="retry" hidden>Volver a comprobar</button>
+      </div>
+      </div><div class="footer__legal">
+        <span>© 2026 DR4 Utilities</span><span>Las demos se ejecutan en tu navegador.</span>
+        <a class="btn btn--primary" href="#top">Volver arriba ${icon('arrow-up')}</a>
       </div>
     </div>
   </footer>`
 }
-
+function sheets() {
+  return (
+    `<dialog id="liquid-actions" aria-label="Comandos de Liquid">
+      <div class="command-search">${icon('command')}<input autofocus type="search" placeholder="Buscar un comando" aria-label="Buscar un comando" autocomplete="off">
+        <button type="button" aria-label="Cerrar comandos">${icon('x')}</button>
+      </div>
+      <div class="matches">
+        ${['Ir a Descargas', 'Buscar archivo', 'Añadir una descarga', 'Abrir la terminal', 'Limitar la velocidad', 'Abrir la guía de Liquid'].map((label, i) => `<button type="button" data-command="${i}">${label}${icon('corner-down-left')}</button>`).join('')}
+        <p hidden>Sin coincidencias</p>
+      </div>
+   </dialog>` +
+    guides
+      .map(
+        (
+          guide,
+          i,
+        ) => `<dialog id="guide-${i}" aria-labelledby="guide-title-${i}" data-app="${apps[i].id}">
+    <div class="sheet-top"><span>${appIcon(i)}${apps[i].name}</span><form method="dialog"><button autofocus aria-label="Cerrar guía">${icon('x')}</button></form></div>
+    <div class="sheet-body"><h2 id="guide-title-${i}">${guide.title}</h2><p>${guide.tagline}</p>
+      ${guide.chapters.map(([name, info], n) => `<details ${n === 0 ? 'open' : ''}><summary>${name} ${icon('plus')}</summary><p>${info}</p></details>`).join('')}
+    </div>
+  </dialog>`,
+      )
+      .join('')
+  )
+}
 export function page() {
   return `<!doctype html>
-<html lang="es" data-type="software" data-radius="round" data-ground="sand" data-buttons="solid" data-motion>
+<html lang="es" data-type="software" data-radius="soft" data-ground="sky" data-buttons="solid" data-motion>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -159,17 +218,17 @@ export function page() {
   <meta name="page-type" content="software">
   <title>DR4 Utilities | Apps para Android y Windows</title>
   <meta name="description" content="${description}">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#080b12">
   <meta property="og:title" content="DR4 Utilities">
   <meta property="og:description" content="${description}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${url}share.jpg">
-  <meta property="og:image:alt" content="Vistas de AegisLink, RetroYT y SnapSeal para Android">
+  <meta property="og:image:alt" content="Selector de RetroYT, Liquid, SnapSeal y AegisLink">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="${url}">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   ${['system', 'ui/cards', 'motion/motion', 'backgrounds/backgrounds', 'layout/layout', 'icons/icon', 'ui/base', 'moments/pinned-chapters/moment'].map((id) => `<link rel="stylesheet" href="assets/${id}.css">`).join('\n  ')}
   <link rel="stylesheet" href="styles.css">
   <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
@@ -177,14 +236,11 @@ export function page() {
   <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 </head>
 <body>
-  <!-- software · white-link-blue · host · centred · nav-centre · footer-statement · close-word · dark-band · solid · arc · sand · band / halo · fluted-glass · pinned-chapters -->
+  <!-- software · blue-black-cornflower · bricolage · nav-cards · footer-dark · close-type · dark-band · solid · stack · sky · collage · pinned-chapters -->
   ${header()}
   <main id="top">${hero()}${retro()}${liquid()}${snap()}${remote()}</main>
   ${footer()}
-  <script type="module">
-    import { config } from './assets/effects/fx.js'
-    config.maxDpr = .75
-  </script>
+  ${sheets()}
   <script type="module" src="assets/system.js"></script>
   <script type="module" src="assets/motion/motion.js"></script>
   <script type="module" src="assets/layout/layout.js"></script>

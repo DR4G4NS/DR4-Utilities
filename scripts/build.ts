@@ -20,8 +20,6 @@ export const kit = [
   'moments/moments.js',
   'moments/pinned-chapters/moment.css',
   'moments/pinned-chapters/moment.js',
-  'effects/fx.js',
-  'effects/fluted-glass/effect.js',
 ]
 
 function copy(from: string, to: string) {
@@ -58,9 +56,13 @@ export async function build() {
       .png()
       .write('dist/media/snap-portada-270.png'),
   ])
-  for (const font of ['host-grotesk', 'jetbrains-mono']) {
-    const base = `node_modules/@fontsource-variable/${font}`
-    copy(`${base}/files/${font}-latin-wght-normal.woff2`, `fonts/${font}.woff2`)
+  for (const [font, axis] of [
+    ['bricolage-grotesque', 'standard'],
+    ['figtree', 'wght'],
+    ['dm-mono', '400'],
+  ]) {
+    const base = `node_modules/@fontsource${axis === '400' ? '' : '-variable'}/${font}`
+    copy(`${base}/files/${font}-latin-${axis}-normal.woff2`, `fonts/${font}.woff2`)
     copy(`${base}/LICENSE`, `fonts/${font}-LICENSE.txt`)
   }
   copy('node_modules/lucide-static/LICENSE', 'icons/lucide-LICENSE.txt')

@@ -71,6 +71,44 @@ export function connectPlayer() {
     position = 0,
     start = 0,
     raf = 0
+  const favorites = new Set<number>()
+  const order = tracks.map((_, i) => i)
+  const meter = [...pane.querySelectorAll<HTMLElement>('.spectrum i,.r-film i')]
+  let analyser: AnalyserNode | undefined, filter: BiquadFilterNode | undefined
+  const levels = new Uint8Array(512)
+  const cutoff: Record<string, number> = { Máx: 19000, Auto: 15000, Alta: 10000, Ahorro: 3600 }
+  let lastSample = 0
+  function meterFrame() {
+    if (
+      !analyser ||
+      !ctx ||
+      ctx.currentTime - lastSample < 0.045 ||
+      document.documentElement.classList.contains('static')
+    )
+      return
+    analyser.getByteFrequencyData(levels)
+    lastSample = ctx.currentTime
+    meter.forEach((el, i) => {
+      const bin = i < 82 ? Math.abs(40 - i) : i - 82
+      const gain = levels[Math.round(2 ** (bin / 6))] / 255
+      el.style.scale = `1 ${0.12 + gain * 1.35}`
+    })
+  }
+  let repeat = false,
+    shuffle = false
+  let statusTimer: ReturnType<typeof setTimeout>, sleepTimer: ReturnType<typeof setTimeout> | undefined
+  function tip(message: string) {
+    const note = pane.querySelector<HTMLElement>('.notice')!
+    note.textContent = message
+    note.hidden = false
+    clearTimeout(statusTimer)
+    statusTimer = setTimeout(() => (note.hidden = true), 1700)
+  }
+  function change(step: number) {
+    const from = order.indexOf(selected)
+    const jump = shuffle ? 1 + Math.floor(Math.random() * (order.length - 1)) : step
+    select(order[(from + jump + order.length) % order.length], !!source)
+  }
   const cache = new Map<number, AudioBuffer>()
   const duration = () => (32 * 60) / tracks[selected].bpm
   const format = (t: number) => '0:' + Math.floor(t).toString().padStart(2, '0')
@@ -83,7 +121,10 @@ export function connectPlayer() {
     play.classList.toggle('on', !!source)
     pane.classList.toggle('is-playing', !!source)
     play.setAttribute('aria-label', source ? 'Pausar canción' : 'Reproducir canción')
-    if (source) raf = requestAnimationFrame(render)
+    if (source) {
+      meterFrame()
+      raf = requestAnimationFrame(render)
+    } else meter.forEach((el) => el.style.removeProperty('scale'))
   }
   function stop() {
     cancelAnimationFrame(raf)
@@ -101,12 +142,32 @@ export function connectPlayer() {
     if (!cache.has(selected)) cache.set(selected, makeLoop(ctx, selected))
     source = ctx.createBufferSource()
     source.buffer = cache.get(selected)!
-    source.connect(ctx.destination)
+    if (!filter || !analyser) {
+      filter = ctx.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.value = cutoff[id('quality').textContent!]
+      analyser = ctx.createAnalyser()
+      analyser.fftSize = 1024
+      analyser.smoothingTimeConstant = 0.58
+      filter.connect(analyser)
+      analyser.connect(ctx.destination)
+    }
+    source.connect(filter)
     if (position >= duration()) position = 0
     start = ctx.currentTime - position
     source.onended = () => {
       position = 0
       stop()
+      if (repeat) startSong()
+      else if (shuffle)
+        select(
+          order[
+            (order.indexOf(selected) + 1 + Math.floor(Math.random() * (order.length - 1))) % order.length
+          ],
+          true,
+        )
+      else if (order.indexOf(selected) < order.length - 1)
+        select(order[order.indexOf(selected) + 1], true)
     }
     source.start(0, position)
     render()
@@ -118,18 +179,67 @@ export function connectPlayer() {
     seek.max = String(duration())
     const track = tracks[selected]
     id('playing').textContent = track.title
+    id('jam-track').textContent = track.title
     pane.dataset.art = track.art
+    id('favorite').setAttribute('aria-pressed', String(favorites.has(selected)))
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === selected)))
     if (autoplay) startSong()
     else render()
   }
   const toggle = () => (source ? stop() : startSong())
   play.addEventListener('click', toggle)
-  id('previous').addEventListener('click', () => select(selected - 1, !!source))
-  id('next').addEventListener('click', () => select(selected + 1, !!source))
+  id('previous').addEventListener('click', () => change(-1))
+  id('next').addEventListener('click', () => change(1))
   buttons.forEach((button, i) =>
     button.addEventListener('click', () => (i === selected ? toggle() : select(i, true))),
   )
+  id('favorite').onclick = () => {
+    if (favorites.has(selected)) favorites.delete(selected)
+    else favorites.add(selected)
+    id('favorite').setAttribute('aria-pressed', String(favorites.has(selected)))
+    tip(favorites.has(selected) ? 'Añadida a favoritos' : 'Quitada de favoritos')
+  }
+  id('repeat').onclick = () => {
+    repeat = !repeat
+    id('repeat').setAttribute('aria-pressed', String(repeat))
+    tip(repeat ? 'Repetir esta pista' : 'Repetición desactivada')
+  }
+  id('shuffle').onclick = () => {
+    shuffle = !shuffle
+    id('shuffle').setAttribute('aria-pressed', String(shuffle))
+    tip(shuffle ? 'Orden aleatorio' : 'Orden de la cola')
+  }
+  id('quality').onclick = () => {
+    const opts = ['Máx', 'Auto', 'Alta', 'Ahorro']
+    const quality = id('quality')
+    quality.textContent = opts[(opts.indexOf(quality.textContent!) + 1) % opts.length]
+    if (filter && ctx)
+      filter.frequency.setTargetAtTime(cutoff[quality.textContent!], ctx.currentTime, 0.03)
+    tip('Calidad en la demo · ' + quality.textContent)
+  }
+  id('timer').onclick = () => {
+    if (sleepTimer) {
+      clearTimeout(sleepTimer)
+      sleepTimer = undefined
+      tip('Temporizador cancelado')
+    } else {
+      sleepTimer = setTimeout(() => {
+        stop()
+        sleepTimer = undefined
+        id('timer').setAttribute('aria-pressed', 'false')
+      }, 15000)
+      tip('La demo se pausará en 15 s')
+    }
+    id('timer').setAttribute('aria-pressed', String(!!sleepTimer))
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-later]').forEach((button, i) => {
+    button.onclick = () => {
+      order.push(...order.splice(order.indexOf(i), 1))
+      const row = button.closest('[data-song]')!
+      row.parentElement!.append(row)
+      id('queue-note').textContent = tracks[i].title + ' pasa al final de la cola.'
+    }
+  })
   seek.addEventListener('input', () => {
     const next = Number(seek.value)
     const resume = !!source

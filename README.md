@@ -6,7 +6,7 @@ Sitio estático en español para RetroYT, Liquid, SnapSeal y AegisLink. Se gener
 
 Con Bun 1.5 o posterior, ejecuta `bun install --frozen-lockfile` y `bun run dev`. El servidor local escucha en `127.0.0.1:4173`. Con `bun run check` se regenera `dist/`, se comprueban los tipos y se ejecutan las pruebas de navegación, audio, colas, recursos de demostración y descargas. `bun run preview` sirve la última compilación.
 
-El contenido se edita en `src/page.ts`. Los componentes de las demostraciones se generan en `src/templates.ts`. El navegador usa `src/client.ts` y `src/audio.ts` para la interacción. La hoja de estilos propia es `src/styles.css`. Durante la compilación, Bun genera miniaturas para las pantallas pequeñas y reduce el icono de AegisLink a 128 píxeles. Los recursos usados de la base de diseño se mantienen sin cambios en `assets/`.
+El contenido se edita en `src/page.ts` y `src/guide.ts`. Las cuatro teclas de la portada se dibujan en `src/console.ts`. Las interfaces se generan en `src/templates.ts` a partir de `src/data.ts`. El navegador usa `src/client.ts` y `src/audio.ts` para la interacción. La hoja de estilos propia es `src/styles.css`. Durante la compilación, Bun genera miniaturas para las pantallas pequeñas y reduce el icono de AegisLink a 128 píxeles. Los recursos usados de la base de diseño se mantienen sin cambios en `assets/`.
 
 ## Publicación
 
@@ -20,6 +20,13 @@ Para distribuir un archivo en Releases del hub, el nombre debe comenzar por `Ret
 
 ## Material de las demos
 
-Las interfaces de RetroYT y Aegis usan datos ficticios. El audio se sintetiza al reproducirlo. Las transferencias de Liquid se simulan en memoria y comparten estado entre las dos vistas. Las pantallas de SnapSeal proceden de la documentación de la app. El sitio no lee bibliotecas, empareja dispositivos ni guarda información de sesión.
+Cada capítulo avanza con el desplazamiento nativo. Las pestañas permiten tomar el control de cada vista. El botón de pausa de la portada y la preferencia del sistema de reducir el movimiento limitan las animaciones. Las guías se abren dentro de la página y se cierran con Escape.
 
-Los iconos de las apps pertenecen a sus proyectos. Los créditos de marcas de plataforma se incluyen en `public/icons/icons-credits.json`. Se distribuyen localmente Host Grotesk y JetBrains Mono con sus licencias OFL y los iconos de Lucide con su licencia. La portada de «Sol de medianoche» se generó para la demostración.
+- **RetroYT** reproduce tres instrumentales sintetizados con Web Audio al pulsar el botón de reproducción. Las barras reaccionan a las frecuencias del sonido. Los controles de calidad simulan el cambio mediante un filtro. La cola, los favoritos y los permisos de la sesión Jam son de ejemplo.
+- **Liquid** comparte una cola simulada entre la ventana y la terminal. Admite búsquedas, límites de velocidad, pausas por archivo y una paleta de comandos con Ctrl+K. Los cambios en la biblioteca y las automatizaciones duran lo que dura la página.
+- **SnapSeal** muestra pantallas de búsqueda, formato y lotes procedentes de la documentación de la app.
+- **AegisLink** permite seleccionar un móvil, mover un puntero y simular una transferencia SFTP. Todas estas acciones se quedan en la demostración.
+
+El sitio no lee bibliotecas personales, empareja dispositivos ni guarda información de sesión.
+
+Los iconos de las apps pertenecen a sus proyectos. Los créditos de marcas de plataforma se incluyen en `public/icons/icons-credits.json`. Se distribuyen localmente Bricolage Grotesque, Figtree y DM Mono con sus licencias OFL y los iconos de Lucide con su licencia. Las ilustraciones de «Sol de medianoche», «Marea baja» y «Órbita» se generaron para este sitio.
