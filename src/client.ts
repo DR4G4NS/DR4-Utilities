@@ -4,6 +4,23 @@ import { channels, downloads } from './releases'
 
 connectPlayer()
 
+// Keep the built-in animation switch consistent with the page language.
+const intro = document.querySelector<HTMLElement>('.hero')!
+function localizePause() {
+  const pause = intro.querySelector<HTMLButtonElement>('.loop-pause')
+  if (!pause) return
+  const label = pause.classList.contains('is-paused') ? 'Reanudar animación' : 'Pausar animación'
+  pause.title = label
+  pause.setAttribute('aria-label', label)
+}
+new MutationObserver(localizePause).observe(intro, {
+  attributes: true,
+  attributeFilter: ['class'],
+  childList: true,
+  subtree: true,
+})
+localizePause()
+
 // The selected section follows native anchors, touch scrolling and keyboard navigation.
 const nav = document.querySelectorAll<HTMLAnchorElement>('.nav__links a')
 const observer = new IntersectionObserver(

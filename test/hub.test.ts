@@ -48,6 +48,27 @@ test('Todas las imágenes y dependencias son locales y están en la entrega', as
   expect(doc.querySelectorAll('img:not([alt])')).toHaveLength(0)
 })
 
+test('RetroYT solo incluye la música de ejemplo y la web no empaqueta apps ni capturas del teléfono', async () => {
+  const files = Array.from(new Bun.Glob('**/*').scanSync({ cwd: 'dist', onlyFiles: true })).map((file) =>
+    file.replaceAll('\\', '/'),
+  )
+  const media = files.filter((path) => path.startsWith('media/')).sort()
+  expect(media).toEqual([
+    'media/snap-formatos-youtube.png',
+    'media/snap-lotes.png',
+    'media/snap-portada.png',
+    'media/sol.webp',
+  ])
+  expect(files.some((name) => /\.(apk|exe|msi|zip|keystore|env|map|mp3|ogg|m4a|wav)$/i.test(name))).toBe(
+    false,
+  )
+  const names = [...doc.querySelectorAll('[data-track]')].map((button) => button.textContent?.trim())
+  expect(names).toEqual(tracks.map((track) => track.title))
+  expect(doc.querySelectorAll('iframe,audio,video,source')).toHaveLength(0)
+  const script = await Bun.file('dist/site.js').text()
+  expect(markup + script).not.toMatch(/file:\/\/|[a-z]:[\\/]Users[\\/]|@gmail\.com|192\.168\.\d+\.\d+/i)
+})
+
 test('Las pistas se sintetizan sin muestras, silencios completos o saturación', () => {
   for (let i = 0; i < tracks.length; i++) {
     const ctx = {

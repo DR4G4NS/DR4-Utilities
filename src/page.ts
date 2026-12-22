@@ -35,12 +35,13 @@ function header() {
 
 function hero() {
   return `<section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
     <div class="glass" data-fx="fluted-glass" data-fx-seed="28" data-fx-palette='{"bg":"#9acaff","surface":"#deeefe","ink":"#081b50","accent":"#104ae3"}'
       data-fx-params='{"speed":0.065,"ribWidth":23,"highlight":0.33,"shadow":0.28,"distortion":0.8,"calm":0.2,"calmX":0.58,"calmY":0.1}'></div>
-    <div class="wrap"><div class="hero-text">
+    <div class="hero-text">
       <div class="hero__c">
-        <div class="systems"><img src="icons/android.svg" data-icon="android" width="20" height="16" alt="">Android <i></i><img src="icons/windows.svg" data-icon="windows" width="15" height="15" alt="">Windows</div>
-        <h1 id="hero-h" data-enter-whole>DR4 <span>Utilities</span></h1>
+        <div class="systems"><span><img src="icons/android.svg" data-icon="android" width="20" height="16" alt=""> Android</span><i></i><span><img src="icons/windows.svg" data-icon="windows" width="15" height="15" alt=""> Windows</span></div>
+        <h1 id="hero-h" data-enter-whole>DR4 Utilities</h1>
         <p class="hero__lead">Cuatro apps para escuchar música, gestionar descargas y controlar tu PC desde el móvil.</p>
         <div class="btn-row"><a href="#retroyt" class="btn btn--primary">Ver las 4 apps ${icon('arrow-down')}</a></div>
       </div>

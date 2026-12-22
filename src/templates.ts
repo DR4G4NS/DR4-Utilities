@@ -98,7 +98,7 @@ export function desktop() {
     </div>`,
     )
     .join('')
-  return `<div class="app ui fill" role="group" aria-label="Cola de descargas de demostración">
+  return `<div class="ui ui-liquid fill" role="group" aria-label="Cola de descargas de demostración">
     <div class="win-head"><span>${appIcon(1)} Liquid</span>
       <button id="terminal" aria-pressed="false" aria-controls="gui cli">${icon('terminal')}${icon('panels-top-left')}<span>Ver terminal</span></button>
       <div aria-hidden="true">${icon('minus')}${icon('square')}${icon('x')}</div>
