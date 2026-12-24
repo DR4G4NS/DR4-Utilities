@@ -1,8 +1,8 @@
 export const apps = [
   { id: 'retroyt', name: 'RetroYT', icon: 'retro.svg', platform: 'Android 7.0+' },
-  { id: 'liquid', name: 'Liquid', icon: 'liquid.svg', platform: 'Windows x64' },
+  { id: 'liquid', name: 'Liquid', icon: 'liquid.svg', platform: 'Windows y Linux x64' },
   { id: 'snapseal', name: 'SnapSeal', icon: 'snap.svg', platform: 'Android 10+' },
-  { id: 'aegislink', name: 'AegisLink', icon: 'aegis.png', platform: 'Android y Windows' },
+  { id: 'aegislink', name: 'AegisLink', icon: 'aegis.png', platform: 'Android, Windows y Linux' },
 ]
 
 export const tracks = [

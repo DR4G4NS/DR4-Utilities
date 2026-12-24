@@ -45,7 +45,7 @@ export function snapPhone() {
 const smallButton = (id: string, label: string, glyph: string) =>
   `<button type="button" id="${id}" title="${label}" aria-label="${label}">${icon(glyph)}</button>`
 export function player() {
-  const contents = `<div class="r-head">${smallButton('collapse', 'Alternar reproductor y cola', 'chevron-down')}<b id="r-title">Reproduciendo</b>${smallButton('r-more', 'Ver opciones de RetroYT', 'ellipsis-vertical')}</div>
+  const contents = `<div class="r-head">${smallButton('collapse', 'Alternar reproductor y cola', 'chevron-down')}<b id="r-title">Reproduciendo</b>${smallButton('r-more', 'Abrir ecualizador', 'sliders-horizontal')}</div>
   <div class="r-content">
     <div class="r-page r-main">
       <div class="r-tabs">${['Portada', 'Letras', 'Vídeo'].map((tab, i) => `<button data-rtab="${i}" aria-pressed="${i === 0}">${tab}</button>`).join('')}</div>
@@ -126,7 +126,7 @@ export function desktop() {
     )
     .join('')
   return `<div class="ui ui-liquid" role="group" aria-label="Liquid en Windows, demostración">
-  <div class="win-head"><span>${appIcon(1)} Liquid</span><span aria-hidden="true">${icon('minus')}${icon('square')}${icon('x')}</span></div>
+  <div class="win-head"><span>${appIcon(1)} Liquid</span><div class="platform-switch" role="group" aria-label="Sistema de la demostración"><button data-desktop="Windows" aria-pressed="true">Windows</button><button data-desktop="Linux" aria-pressed="false">Linux</button></div><span aria-hidden="true">${icon('minus')}${icon('square')}${icon('x')}</span></div>
   <div id="gui" class="window">
     <div class="side">
       <button id="commands" aria-haspopup="dialog" aria-controls="liquid-actions">${icon('command')}<span>Comandos</span><kbd>Ctrl K</kbd></button>
@@ -177,7 +177,7 @@ export function desktop() {
     </div>
   </div>
   <div id="cli" class="console" hidden>
-    <div class="prompt"><span>❯ liquid tui</span>
+    <div class="prompt"><span>❯ .\\liquid.exe tui</span>
       <button id="cli-commands">: Comandos</button>
       <input id="cli-filter" type="search" aria-label="Buscar en la terminal" placeholder="/ Buscar" autocomplete="off">
     </div>
@@ -226,9 +226,23 @@ export function snapshots() {
 
 export function remoteDemo() {
   return `<div class="ui ui-remote remote-stage" id="remote-views">
-  <div id="from-pc" class="remote-view">
+  <div id="from-mobile" class="remote-view">
+    <div class="portable">
+      <div class="win-head"><span>${icon('monitor')} Escritorio del PC</span><b class="rtc">WebRTC</b></div>
+      <div class="screen">
+        <div class="desk-window" id="sim-window" hidden>
+           <div>${icon('folder-open')} Música <button id="close-window" aria-label="Cerrar la ventana de música">${icon('x')}</button></div>
+           ${tracks.map((t) => `<div>${icon('file-audio')}${t.title}.flac</div>`).join('')}
+        </div>
+        <div class="desk-taskbar" aria-hidden="true">${appIcon(1)}${icon('folder')}${icon('terminal')}</div><i>${icon('mouse-pointer-2')}</i>
+      </div>
+    </div>
+    <div class="control-route" aria-hidden="true">${icon('smartphone')} Android <span></span> PC ${icon('monitor')}</div>
+    <button id="pad" aria-controls="sim-window" aria-expanded="false" aria-label="Panel táctil de demostración. Mueve el puntero con el dedo o las flechas. Pulsa para abrir o cerrar la ventana de música.">${icon('hand')}<span>Panel táctil del móvil</span><small>Toca para abrir Música</small></button>
+  </div>
+  <div id="from-pc" class="remote-view" hidden>
     <div class="aegis-win">
-      <div class="win-head"><span>${appIcon(3)} Aegis</span><span aria-hidden="true">${icon('minus')}${icon('square')}${icon('x')}</span></div>
+      <div class="win-head"><span>${appIcon(3)} Aegis · Pantallas de Android</span><span aria-hidden="true">${icon('minus')}${icon('square')}${icon('x')}</span></div>
       <div class="mirrors">
         <button data-screen="0" aria-label="Seleccionar móvil con RetroYT" aria-pressed="true"><span>${icon('smartphone')} RetroYT</span>${previewPlayer()}</button>
         <button data-screen="1" aria-label="Seleccionar móvil con SnapSeal" aria-pressed="false"><span>${icon('smartphone')} SnapSeal</span>${snapPhone()}</button>
@@ -236,16 +250,9 @@ export function remoteDemo() {
       <div class="connected"><i></i><span>Control activo en RetroYT</span></div>
     </div>
   </div>
-  <div id="from-mobile" class="remote-view" hidden>
-    <div class="portable">
-      <div class="win-head"><span>${icon('monitor')} Escritorio</span><span>WebRTC</span></div>
-      <div class="screen"><div class="desk-taskbar">${appIcon(1)}${icon('folder')}${icon('terminal')}</div><i>${icon('mouse-pointer-2')}</i></div>
-    </div>
-    <button id="pad" aria-label="Panel táctil de demostración. Mueve el puntero con el dedo o las flechas.">${icon('hand')}<span>Panel táctil</span></button>
-  </div>
   <div id="from-sftp" class="remote-view" hidden>
     <div class="file-swap">
-      <div class="win-head"><span>${icon('folder')} SFTP</span><span>PC ${icon('arrow-right')} Android</span></div>
+      <div class="win-head"><span>${icon('folder')} SFTP</span><button id="reverse" aria-label="Invertir el sentido de transferencia"><b>PC → Android</b> ${icon('arrow-right-left')}</button></div>
       <div class="music-dir">${icon('folder-open')} Música / DR4 Sessions</div>
       ${tracks.map((t) => `<button>${icon('file-audio')}${t.title}.flac<span>${icon('arrow-down-to-line')}${icon('check')}</span></button>`).join('')}
       <p role="status">Transferencia simulada en este navegador.</p>

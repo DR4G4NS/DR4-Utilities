@@ -1,6 +1,7 @@
 import { connectPlayer } from './audio'
-import { apps, tracks, transfers } from './data'
-import { channels, downloads } from './releases'
+import { transfers } from './data'
+import { attachInteractions } from './interactions'
+import { connectAegis } from './remote'
 
 const byId = (id: string) => document.getElementById(id)!
 const q = (s: string) => document.querySelector<HTMLElement>(s)!
@@ -8,6 +9,8 @@ const all = (s: string) => [...document.querySelectorAll<HTMLElement>(s)]
 const press = (el: HTMLElement, on: boolean) => el.setAttribute('aria-pressed', String(on))
 
 connectPlayer()
+attachInteractions()
+connectAegis()
 function openGuide(i: number, chapter = 0) {
   const sheet = byId('guide-' + i) as HTMLDialogElement
   sheet.querySelectorAll('details').forEach((d, n) => (d.open = n === chapter))
@@ -27,10 +30,10 @@ document.querySelectorAll('dialog').forEach((sheet) => {
       sheet.close()
   }
 })
-function stage(id: string, n: number) {
+function stage(id: string, n: number, manual = true) {
   const area = byId(id)
   area.style.setProperty('--dir', n < Number(area.dataset.stage) ? '-1' : '1')
-  area.classList.add('changing')
+  area.classList.toggle('changing', manual)
   area.dataset.stage = String(n)
   area.querySelectorAll<HTMLElement>('[data-beat]').forEach((button, i) => press(button, i === n))
   area.querySelectorAll<HTMLElement>('[data-copy]').forEach((p, i) => (p.hidden = i !== n))
@@ -39,7 +42,14 @@ function stage(id: string, n: number) {
     byId('r-title').textContent = ['Reproduciendo', 'Cola de reproducción', 'Sesión Jam'][n]
     press(byId('show-queue'), n === 1)
   } else if (id === 'liquid') showLiquid(n)
-  else all('.remote-view').forEach((view, i) => (view.hidden = i !== n))
+  else {
+    all('.remote-view').forEach((view, i) => (view.hidden = i !== n))
+    byId('direction').textContent = [
+      'Usa el móvil como ratón.',
+      'Controla Android desde el PC.',
+      'Copia archivos entre equipos.',
+    ][n]
+  }
 }
 
 all('.chapter').forEach((chapter) => {
@@ -47,7 +57,7 @@ all('.chapter').forEach((chapter) => {
     .querySelectorAll<HTMLButtonElement>('[data-beat]')
     .forEach((button, i) => (button.onclick = () => stage(chapter.id, i)))
 })
-byId('r-more').onclick = () => openGuide(0)
+
 byId('collapse').onclick = () => stage('retroyt', byId('retroyt').dataset.stage === '0' ? 1 : 0)
 byId('add-list').onclick = () => stage('retroyt', 1)
 byId('show-queue').onclick = () => stage('retroyt', byId('retroyt').dataset.stage === '1' ? 0 : 1)
@@ -64,64 +74,14 @@ all('[data-rtab]').forEach(
       q('.r-media').dataset.view = btn.dataset.rtab
     }),
 )
-all('[data-screen]').forEach(
-  (button, i) =>
-    (button.onclick = () => {
-      all('[data-screen]').forEach((b) => press(b, b === button))
-      q('.connected span').textContent = 'Control activo en ' + (i ? 'SnapSeal' : 'RetroYT')
-    }),
-)
-const cursor = q('.screen i'),
-  pad = byId('pad')
-let x = 52,
-  y = 42
-function moveCursor(dx: number, dy: number) {
-  x = Math.min(96, Math.max(1, dx))
-  y = Math.min(89, Math.max(1, dy))
-  cursor.style.left = x + '%'
-  cursor.style.top = y + '%'
-}
-function point(e: PointerEvent) {
-  const r = pad.getBoundingClientRect()
-  moveCursor(((e.clientX - r.left) * 100) / r.width, ((e.clientY - r.top) * 100) / r.height)
-}
-pad.onpointerdown = (e) => {
-  pad.setPointerCapture(e.pointerId)
-  point(e)
-}
-pad.onpointermove = (e) => {
-  if (e.buttons || e.pointerType === 'mouse') point(e)
-}
-pad.onkeydown = (e) => {
-  if (e.key.startsWith('Arrow')) {
-    e.preventDefault()
-    moveCursor(
-      x + (e.key === 'ArrowLeft' ? -5 : e.key === 'ArrowRight' ? 5 : 0),
-      y + (e.key === 'ArrowUp' ? -5 : e.key === 'ArrowDown' ? 5 : 0),
-    )
-  }
-}
-pad.onclick = (e) => {
-  if (!e.detail) moveCursor(50, 50)
-}
-all('.file-swap button').forEach(
-  (button, i) =>
-    (button.onclick = () => {
-      if (button.classList.contains('sending')) return
-      button.classList.remove('saved')
-      button.classList.add('sending')
-      q('.file-swap p').textContent = 'Simulando transferencia de ' + tracks[i].title
-      setTimeout(() => {
-        button.classList.remove('sending')
-        button.classList.add('saved')
-        q('.file-swap p').textContent = tracks[i].title + ' llegó al móvil de la demo.'
-      }, 1150)
-    }),
-)
 all('[data-system]').forEach(
   (button) =>
     (button.onclick = () => {
       all('[data-system]').forEach((b) => press(b, b === button))
+      all('.binaries .binary[data-platform]').forEach((file) => {
+        file.hidden =
+          button.dataset.system !== 'Todas' && file.dataset.platform !== button.dataset.system
+      })
       all('.download-item').forEach(
         (r) =>
           (r.hidden =
@@ -458,63 +418,6 @@ new IntersectionObserver(
 ).observe(q('.ui-liquid'))
 update()
 
-// Request only the public release feeds. Nothing links to a private project or a source archive.
-async function loadDownloads() {
-  const listings = await Promise.allSettled(
-    channels.map(async (repo) => {
-      const response = await fetch(`https://api.github.com/repos/DR4G4NS/${repo}/releases?per_page=20`, {
-        credentials: 'omit',
-        referrerPolicy: 'no-referrer',
-        signal: AbortSignal.timeout(8000),
-      })
-      if (!response.ok) throw new Error(String(response.status))
-      return downloads(repo, await response.json())
-    }),
-  )
-  const offered = new Set<string>()
-  for (const result of listings) {
-    if (result.status !== 'fulfilled') continue
-    for (const file of result.value) {
-      const key = file.app + file.label
-      if (offered.has(key)) continue
-      offered.add(key)
-      const container = document.querySelector<HTMLElement>(`[data-download="${file.app}"]`)!
-      container.querySelector('small')?.remove()
-      const link = document.createElement('a')
-      link.textContent = file.label + (file.preview ? ' · Prueba' : '') + ' ↗'
-      link.href = file.url
-      link.setAttribute('aria-label', `Descargar ${apps[file.app].name} para ${link.textContent}`)
-      container.append(link)
-    }
-  }
-  const summary = document.querySelector('#download-info')!
-  summary.textContent = 'Todavía no hay instaladores públicos en GitHub Releases.'
-  if (offered.size)
-    summary.textContent = 'Las descargas se sirven desde GitHub. Las versiones de prueba pueden cambiar.'
-  if (listings.some((r) => r.status === 'rejected')) {
-    summary.textContent = 'No se pudieron comprobar todas las descargas de GitHub.'
-    retry.hidden = false
-  }
-}
-const retry = document.querySelector<HTMLButtonElement>('#retry')!
-retry.addEventListener('click', () => {
-  retry.hidden = true
-  document.querySelector('#download-info')!.textContent = 'Buscando versiones públicas…'
-  document.querySelectorAll('[data-download]').forEach((el) => {
-    el.replaceChildren()
-  })
-  void loadDownloads()
-})
-const checkReleases = new IntersectionObserver(
-  ([entry]) => {
-    if (!entry.isIntersecting) return
-    checkReleases.disconnect()
-    void loadDownloads()
-  },
-  { rootMargin: '600px' },
-)
-checkReleases.observe(document.querySelector('footer')!)
-
 // Clicking a chapter and scrolling to it are equivalent. When the kit stacks
 // the screens (phones, reduced motion), the headings stay plain text.
 const snap = document.querySelector<HTMLElement>('#snapseal')!
@@ -602,7 +505,7 @@ function storyMotion() {
           (!element.contains(document.activeElement) ||
             !document.activeElement?.matches(':focus-visible'))
         )
-          stage(element.id, n)
+          stage(element.id, n, false)
       }
     })
   }

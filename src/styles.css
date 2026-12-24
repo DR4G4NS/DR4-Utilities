@@ -1043,12 +1043,12 @@ main > .section.chapter > .wrap.chapter-inner {
     :is(.descriptions p, .remote-view, .r-page, .console, .window, .queue-settings, .area-panel):not(
       [hidden]
     ) {
-    animation: select-pane 0.45s var(--move) both;
+    animation: select-pane 0.34s var(--move) both;
   }
   @keyframes select-pane {
     from {
       transform: translateX(calc(var(--dir, 1) * 16px)) scale(0.975);
-      opacity: 0.55;
+      opacity: 0.89;
     }
     to {
       transform: none;
@@ -3303,18 +3303,18 @@ html.static main > .chapter > .wrap.chapter-inner {
 }
 
 /* The records slide out when the queue opens. Jam sends a pulse from the host. */
-.record,
+.record {
+  transition: translate 0.62s var(--move);
+}
 .spectrum {
-  transition:
-    opacity 0.56s var(--move),
-    translate 0.62s var(--move);
+  transition: scale 0.52s var(--move);
 }
 #retroyt:not([data-stage='0']) .record {
   opacity: 0;
   translate: -21% 0;
 }
 #retroyt:not([data-stage='0']) .spectrum {
-  opacity: 0.32;
+  scale: 0.86 0.62;
 }
 .sleeves,
 .broadcast {

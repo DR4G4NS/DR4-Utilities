@@ -1,10 +1,11 @@
+import { equalizer } from './equalizer'
 import { tracks } from './data'
 
 // Short, original arrangements. The audio stays local and starts only from a user gesture.
 export function makeLoop(ctx: AudioContext, index: number) {
   const { bpm, bass } = tracks[index]
   const beat = 60 / bpm
-  const rate = 24000
+  const rate = 32000
   const buffer = ctx.createBuffer(1, Math.round(beat * 32 * rate), rate)
   const signal = buffer.getChannelData(0)
   const end = signal.length
@@ -63,6 +64,11 @@ export function makeLoop(ctx: AudioContext, index: number) {
 export function connectPlayer() {
   const id = (name: string) => document.getElementById(name)!
   const play = id('play')
+  const input = equalizer()
+  const eqButton = id('eq-play')
+  const eqLabel = eqButton.querySelector('span')!
+  eqButton.onclick = () => play.click()
+  id('eq-next').onclick = () => id('next').click()
   const pane = document.querySelector<HTMLElement>('.player')!
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-track]')
   const seek = id('seek') as HTMLInputElement
@@ -71,6 +77,17 @@ export function connectPlayer() {
     position = 0,
     start = 0,
     raf = 0
+  let inView = true
+  const mini = id('mini')
+  function syncMini() {
+    mini.hidden = inView || !source
+    id('mini-title').textContent = tracks[selected].title
+  }
+  id('mini-next').onclick = () => change(1)
+  id('mini-pause').onclick = () => {
+    stop()
+    document.querySelector<HTMLElement>('.nav__logo')!.focus({ preventScroll: true })
+  }
   const favorites = new Set<number>()
   const order = tracks.map((_, i) => i)
   const meter = [...pane.querySelectorAll<HTMLElement>('.spectrum i,.r-film i')]
@@ -118,6 +135,11 @@ export function connectPlayer() {
     seek.style.setProperty('--played', (position / duration()) * 100 + '%')
     id('elapsed').textContent = format(position)
     id('duration').textContent = format(duration())
+    if (play.classList.contains('on') !== !!source) {
+      syncMini()
+      eqLabel.textContent = source ? 'Pausar' : 'Escuchar'
+      eqButton.classList.toggle('on', !!source)
+    }
     play.classList.toggle('on', !!source)
     pane.classList.toggle('is-playing', !!source)
     play.setAttribute('aria-label', source ? 'Pausar canción' : 'Reproducir canción')
@@ -152,7 +174,7 @@ export function connectPlayer() {
       filter.connect(analyser)
       analyser.connect(ctx.destination)
     }
-    source.connect(filter)
+    source.connect(input(ctx, filter))
     if (position >= duration()) position = 0
     start = ctx.currentTime - position
     source.onended = () => {
@@ -180,6 +202,7 @@ export function connectPlayer() {
     const track = tracks[selected]
     id('playing').textContent = track.title
     id('jam-track').textContent = track.title
+    id('eq-track').textContent = track.title
     pane.dataset.art = track.art
     id('favorite').setAttribute('aria-pressed', String(favorites.has(selected)))
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === selected)))
@@ -247,11 +270,16 @@ export function connectPlayer() {
     position = next
     resume ? startSong() : render()
   })
-  new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) stop()
-  }).observe(pane)
+  new IntersectionObserver(
+    ([entry]) => {
+      inView = entry.isIntersecting && entry.intersectionRatio >= 0.45
+      syncMini()
+    },
+    { threshold: 0.45 },
+  ).observe(pane)
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop()
   })
+  id('eq-track').textContent = tracks[0].title
   render()
 }

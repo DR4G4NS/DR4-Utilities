@@ -1,0 +1,92 @@
+[
+  {
+    "app": 0,
+    "platform": "Android",
+    "label": "APK",
+    "version": "retroyt-7.3.0",
+    "url": "https://github.com/DR4G4NS/RetroYT/releases/download/retroyt-7.3.0/RetroYT-7.3.0.apk",
+    "preview": true,
+    "size": 12356466,
+    "sha": "4d1948b3fb02449894a3c7feccebffe338bd229e07b1b4d1683a19f65514a469"
+  },
+  {
+    "app": 1,
+    "platform": "Windows",
+    "label": "ZIP",
+    "version": "v0.1.1",
+    "url": "https://github.com/DR4G4NS/Liquid-Desktop/releases/download/v0.1.1/liquid-desktop-0.1.1-windows-x64-portable.zip",
+    "preview": true,
+    "size": 35454737,
+    "sha": "69ea5444f5763f470424dc92c2591170d16de2b9f448325cd104fad5df1de374"
+  },
+  {
+    "app": 1,
+    "platform": "Linux",
+    "label": "TAR.GZ",
+    "version": "v0.1.1",
+    "url": "https://github.com/DR4G4NS/Liquid-Desktop/releases/download/v0.1.1/liquid-desktop-0.1.1-linux-x86_64.tar.gz",
+    "preview": true,
+    "size": 48828912,
+    "sha": "ae4d5788732363872296f576ba2b0462d4b7cefb4c479ff971be65a076280202"
+  },
+  {
+    "app": 2,
+    "platform": "Android",
+    "label": "Kotlin",
+    "version": "v0.3.0",
+    "url": "https://github.com/DR4G4NS/SnapSeal/releases/download/v0.3.0/SnapSeal-0.3.0-arm64-native.apk",
+    "preview": true,
+    "size": 9088288,
+    "sha": "be8f8418956a724cbccebb07c75197541a77e0d72e6dff90550d7e8f06395a99"
+  },
+  {
+    "app": 2,
+    "platform": "Android",
+    "label": "Compatibilidad",
+    "version": "v0.3.0",
+    "url": "https://github.com/DR4G4NS/SnapSeal/releases/download/v0.3.0/SnapSeal-0.3.0-arm64.apk",
+    "preview": true,
+    "size": 28762095,
+    "sha": "d4a072802ac9baccc65ad148ef6b33f84f012ffd97a4ac572b9babb8d03f9fce"
+  },
+  {
+    "app": 3,
+    "platform": "Android",
+    "label": "APK",
+    "version": "dev-9-65aeeea",
+    "url": "https://github.com/DR4G4NS/AegisLink/releases/download/dev-9-65aeeea/Aegis-Android-0.2.0-dev.apk",
+    "preview": true,
+    "size": 94684707,
+    "sha": "79318cff9061b889bf5d2ca0208bd04592713385d304c3409c5cd0d5a886306f"
+  },
+  {
+    "app": 3,
+    "platform": "Windows",
+    "label": "EXE",
+    "version": "dev-9-65aeeea",
+    "url": "https://github.com/DR4G4NS/AegisLink/releases/download/dev-9-65aeeea/Aegis-Remote-Desktop-Setup-0.2.0.exe",
+    "preview": true,
+    "size": 90941754,
+    "sha": "b6bfaf515ca3f4cf3b838bff2fcfd9984b7561d777eccf378896e3d5e969ac87"
+  },
+  {
+    "app": 3,
+    "platform": "Linux",
+    "label": "RPM",
+    "version": "dev-9-65aeeea",
+    "url": "https://github.com/DR4G4NS/AegisLink/releases/download/dev-9-65aeeea/aegis-remote-desktop-0.2.0-1.x86_64.rpm",
+    "preview": true,
+    "size": 116593233,
+    "sha": "5936caf23f3fef7356dd3efeac449864368b8766ae5a9acfab666d9f12483462"
+  },
+  {
+    "app": 3,
+    "platform": "Linux",
+    "label": "DEB",
+    "version": "dev-9-65aeeea",
+    "url": "https://github.com/DR4G4NS/AegisLink/releases/download/dev-9-65aeeea/aegis-remote-desktop_0.2.0_amd64.deb",
+    "preview": true,
+    "size": 102472366,
+    "sha": "436151af05098e3f43e7d57b5940e9f7153c7bc4d925dc34c06ae7eea1d563e5"
+  }
+]

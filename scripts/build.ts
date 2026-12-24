@@ -68,7 +68,10 @@ export async function build() {
   copy('node_modules/lucide-static/LICENSE', 'icons/lucide-LICENSE.txt')
   copy('public/favicon.svg', 'favicon.svg')
   if (await Bun.file('public/share.jpg').exists()) copy('public/share.jpg', 'share.jpg')
-  copy('src/styles.css', 'styles.css')
+  await Bun.write(
+    'dist/styles.css',
+    (await Bun.file('src/styles.css').text()) + '\n' + (await Bun.file('src/interactions.css').text()),
+  )
   await Bun.write('dist/site.js', bundle.outputs[0])
   await Bun.write('dist/index.html', html)
   await Bun.write('dist/.nojekyll', '')

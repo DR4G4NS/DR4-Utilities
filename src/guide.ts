@@ -20,18 +20,26 @@ export const guides = [
         'El modo Auto adapta la calidad a la conexión. Elige Ahorro si usas datos móviles o Máx para pedir la mejor opción disponible. Al guardar audio o vídeo, revisa los formatos de la fuente. Para convertir a MP3 elige Fidelidad o Rápido.',
       ],
       [
+        'Ecualizador y resumen de escucha',
+        'El ecualizador del reproductor ajusta bandas de frecuencia. En esta demo selecciona Graves o Voz y escucha el cambio con auriculares. El resumen de escucha de la app se construye con la actividad del teléfono. La demo solo utiliza tres instrumentales originales.',
+      ],
+      [
         'Temas y controles',
         'Cambia entre el tema claro, oscuro, negro y Liquid Glass. Ajusta el acento, el tinte y la transparencia del cristal. Desde el reproductor puedes activar el temporizador, repetir una pista y alternar el orden aleatorio.',
       ],
     ],
   },
   {
-    title: 'Transferencias en Windows',
+    title: 'Liquid en Windows y Linux',
     tagline: 'Usa la ventana, la terminal interactiva o comandos sobre la misma cola.',
     chapters: [
       [
-        'Primer inicio y perfil',
+        'Windows y perfiles',
         'Extrae el ZIP portable completo en una carpeta con permiso de escritura. Abre liquid-desktop.exe y conserva juntos bin, data y los lanzadores. La ventana y la terminal deben usar el mismo perfil para compartir tareas.',
+      ],
+      [
+        'Linux y terminal sin escritorio',
+        'En Linux x86-64, extrae el TAR.GZ y ejecuta ./bin/liquid-desktop. La ventana usa X11 o Wayland, Fontconfig y un controlador Vulkan. Para usar Liquid por SSH puedes trabajar sin escritorio con ./bin/liquid tui o consultar tareas con ./bin/liquid jobs list. El paquete se construye en Ubuntu 24.04.',
       ],
       [
         'Enlaces y navegador',
@@ -39,7 +47,7 @@ export const guides = [
       ],
       [
         'Ventana y terminal',
-        'Ctrl+K abre la paleta de comandos. En la carpeta portable, liquid.exe tui abre la terminal interactiva y liquid.exe jobs list muestra los trabajos. Pulsa / en la terminal para buscar. El servicio local conserva la actividad cuando cierras la ventana.',
+        'Ctrl+K abre la paleta de comandos. En Windows usa liquid.exe tui para la terminal y liquid.exe jobs list para consultar la cola. Pulsa / en la terminal para buscar. El servicio local conserva la actividad cuando cierras la ventana.',
       ],
       [
         'Colas, límites y reglas',
@@ -72,6 +80,10 @@ export const guides = [
         'Escucha en segundo plano, abre una ventana flotante de vídeo o navega por capítulos y subtítulos cuando existan. En Biblioteca puedes cambiar metadatos, recuperar archivos de la papelera y guardar contenido cifrado en la bóveda.',
       ],
       [
+        'Conservar una descarga privada',
+        'Una tarea privada guarda el progreso cifrado cuando la pausas o pierdes la conexión. Durante la transferencia pueden quedar fragmentos en el espacio privado de la app. Espera a que finalice la pausa y comprueba el estado antes de cerrar.',
+      ],
+      [
         'Elegir edición',
         'Las dos ediciones ARM64 incluyen Media3 y FFmpeg. La variante Kotlin usa los lectores propios. La edición con compatibilidad añade FFprobe y un adaptador opcional de yt-dlp para ampliar la cobertura de sitios.',
       ],
@@ -83,19 +95,23 @@ export const guides = [
     chapters: [
       [
         'Vincular un teléfono',
-        'Abre AegisLink en el ordenador. En Aegis para Android, toca Vincular un equipo y escanea el QR firmado que muestra el PC. Revisa la solicitud en el ordenador y acepta solo el dispositivo que reconoces.',
+        'Aegis es el nombre que verás en los dos dispositivos. Abre Aegis en el ordenador. En Android 8.0 o posterior, toca Vincular un equipo y escanea el QR firmado que muestra el PC. Revisa la solicitud en el ordenador y acepta solo el dispositivo que reconoces.',
       ],
       [
         'El escritorio en Android',
         'Selecciona el ordenador vinculado para ver la pantalla por WebRTC. Usa el móvil para mover el cursor y escribir. La conexión funciona en red local o por una ruta remota que hayas configurado expresamente.',
       ],
       [
-        'Varios Android en Windows',
-        'Autoriza cada teléfono o tableta por ADB. La integración de scrcpy permite abrir varios dispositivos dentro de la misma ventana de Windows y controlarlos con el teclado y el ratón. Es un flujo distinto al del QR para acceder al escritorio.',
+        'Controlar Android desde el ordenador',
+        'Autoriza cada teléfono o tableta por ADB. La integración de scrcpy permite abrir varios dispositivos dentro de la misma ventana de Windows y controlarlos con el teclado y el ratón. En Linux, scrcpy presenta cada móvil en una ventana independiente. El código QR se usa para la dirección contraria.',
       ],
       [
         'Archivos y terminal',
         'Abre una terminal SSH o transfiere archivos por SFTP si el equipo tiene el servicio configurado. La app conserva la identidad del servidor para las conexiones siguientes. El portapapeles de texto se puede habilitar por separado.',
+      ],
+      [
+        'Linux, X11 y Wayland',
+        'Instala el DEB en sistemas basados en Debian o el RPM en los que usen ese formato. En X11 puedes elegir el monitor. En Wayland, concede acceso mediante el portal de escritorio y PipeWire. Cambiar de pantalla requiere volver a dar permiso.',
       ],
       [
         'Dispositivos y versiones',
